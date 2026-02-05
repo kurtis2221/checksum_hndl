@@ -1,0 +1,82 @@
+Checksum File Handler
+=====================
+
+Info
+====
+Simple checksum file handler program. It supports sfv, md5, sha, sha256, sha512 files.
+I made this to make Total Commander and Double Commander checksum file handling more convenient.
+These checksum files are good for one generation, but some useful things were missing for me:
+When there are too many files, you can't find the bad files easily.
+You can't do partial check, if there are more folders, but I don't want to check all of it.
+If I need to update the checksum, then it's only possible by hand or regenerating the whole file.
+Modifying the file later is only possible with a text editor.
+
+.NET Framework 4.7.2 is required to run this program.
+The program can be set to the supported file extensions.
+
+Install
+=======
+Unpack the files somewhere.
+
+Uninstall
+=========
+Delete the files.
+
+Menus
+=====
+
+File
+----
+New - New file, adds files to the list from the saved folder.
+Open - Open file.
+Save - Save file.
+Save As - Save file as.
+Export Results - Save results to a text file.
+Exit - Exit.
+
+Settings
+--------
+New file include folders - Add folders when making a new file.
+Include subfolders - Adds all subfolders when adding folder.
+Merge overwrite checksums - When merging checksum file, overwrites current checksums if there's conflict.
+Add filtered new files - If filtered only the filtered files are added.
+Check filtered list - If filtered only the filtered files are checked.
+Recalculate filtered list - If filtered only the filtered file checksums get recalculated.
+Keep backup file after save - After saving the backup file remains from the previous state.
+Save settings - Save settings.
+
+Buttons
+=======
+Cancel - Cancel current operation.
+Reorder list - Reorder the file list by Name.
+Check All - Check every file.
+Check Selected - Only check selected files.
+Change Format - Change checksum format. It's a confirm button for the dropdown left to it. New file uses this too.
+Recalculate Selected - Recalculates the selected file's checksum.
+Recalculate All - Recalculates every file checksums.
+Search New Files - Search for new files in the listed files' folders.
+Search Selected Folder - Search for new files in the selected file's folder.
+Add Folder - Add folder, adds files in folder.
+Add All - Add every file from the file list.
+Add Selected - Only add selected files from the file list.
+Delete Selected - Delete selected items from the list.
+Delete All (Filtered) - Only delete filtered items from the list.
+Merge with File - Merge with another checksum file.
+
+Filter
+======
+Filter button - Filter, if it doesn't update automatically.
+Text area - Searches for filenames, paths that contains this text
+None, Ok, Missing, Bad CRC, Error - Filter for file status
+
+Drag and Drop
+=============
+When it's 1 checksum file it will open the file.
+Otherwise or with more files it will add the files to the list.
+
+Special settings
+================
+Open checksum_hndl.ini file with text editor. Font size, buffer size, etc. can be adjusted.
+
+======================
+Made by: Kurtis (2026)

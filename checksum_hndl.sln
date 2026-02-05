@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36908.2
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "checksum_hndl", "checksum_hndl\checksum_hndl.csproj", "{7B623097-E331-4801-A773-91AA32447A8D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7B623097-E331-4801-A773-91AA32447A8D}.Debug|x64.ActiveCfg = Debug|x64
+		{7B623097-E331-4801-A773-91AA32447A8D}.Debug|x64.Build.0 = Debug|x64
+		{7B623097-E331-4801-A773-91AA32447A8D}.Debug|x86.ActiveCfg = Debug|x86
+		{7B623097-E331-4801-A773-91AA32447A8D}.Debug|x86.Build.0 = Debug|x86
+		{7B623097-E331-4801-A773-91AA32447A8D}.Release|x64.ActiveCfg = Release|x64
+		{7B623097-E331-4801-A773-91AA32447A8D}.Release|x64.Build.0 = Release|x64
+		{7B623097-E331-4801-A773-91AA32447A8D}.Release|x86.ActiveCfg = Release|x86
+		{7B623097-E331-4801-A773-91AA32447A8D}.Release|x86.Build.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {77530386-32CE-4FE3-A53B-262502A6F288}
+	EndGlobalSection
+EndGlobal
