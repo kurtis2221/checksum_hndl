@@ -46,6 +46,20 @@ Add filtered new files - Szûrés esetén csak a szûrt fájlokat adja hozzá.
 Check filtered list - Szûrés esetén csak a szûrt fájlokat ellenõrzi.
 Recalculate filtered list - Szûrés esetén csak a szûrt fájlok checksumját számolja újra.
 Keep backup file after save - Mentés után megmarad a biztonsági másolat az elõzõ állapotról.
+Save ANSI file as UTF8 - ANSI fájlokat mentéskor UTF8-ra konvertálja.
+UTF8 with BOM - UTF8 fájlt BOM-al ment, kikapcsolt állapotban nem veszi ki ha már van BOM.
+Save settings - Beállítások mentése.
+
+Confirm Settings
+----------------
+Confirm Check All - Check All elõtt megerõsítõ párbeszédablak.
+Confirm Recalculate All - Recalculate All elõtt megerõsítõ párbeszédablak.
+Confirm Delete All - Delete All elõtt megerõsítõ párbeszédablak.
+Confirm Change Format - Change Format elõtt megerõsítõ párbeszédablak.
+Confirm Cancel - Cancel gomb megnyomáskor megerõsítõ párbeszédablak.
+Confirm Cancel when closing - Program bezárásakor futó mûvelet esetén megerõsítõ párbeszédablak.
+Check unsaved file - Mentetlen fájl figyelmeztetõ párbeszédablak.
+Do not save unsaved file - Ha a Check unsaved file nincs bepipálva, nem fogja elmenteni a fájlt.
 Save settings - Beállítások mentése.
 
 Gombok
@@ -66,6 +80,11 @@ Delete Selected - Kijelölt elemek törlése a listából.
 Delete All (Filtered) - Csak a szûrt elemek törlése a listából.
 Merge with File - Másik checksum fájllal egyesítés.
 
+Gyorsgombok
+===========
+CTRL+A - Mindent kijelöl
+CTRL+I - Fordított kijelölés
+
 Szûrés
 ======
 Filter gomb - Szûrés, ha nem frissülne automatikusan
@@ -80,6 +99,21 @@ Egyéb esetben vagy több fájl esetén hozzáadja a fájlokat a listához.
 Különleges beállítások
 ======================
 checksum_hndl.ini fájlt nyisd meg szövegszerkesztõvel. Betûméret, pufferméret, stb. állítható.
+
+Verziótörténet
+==============
+
+1.0.1.0
+-------
+Állapotjelzõ hangeffektekkel
+Megerõsítõ beállítások hozzáadva
+UTF8 BOM nélküli checksum fájlkezelés javítva
+Cancel task párbeszédpanel mindig megszakított bezárásnál javítva
+Új fájl létrehozás után módosított állapot hiányzott javítva
+
+1.0.0.0
+-------
+Elsõ kiadás
 
 =========================
 Készítette: Kurtis (2026)

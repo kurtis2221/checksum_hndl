@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Media;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,6 +19,8 @@ namespace checksum_hndl
     {
         private static string TITLE;
         private static int BUFFER_SIZE;
+        private static Encoding UTF8_BOM = Encoding.UTF8;
+        private static Encoding UTF8_NOBOM = new UTF8Encoding(false, true);
 
         [Flags]
         enum CRCValid
@@ -81,6 +86,7 @@ namespace checksum_hndl
         //
         private CRCFile crc_method;
         private string current_file;
+        private Encoding current_encoding;
         private List<CRCData> current_file_list;
         private ProgramMode current_mode;
         private Task current_task;
@@ -149,6 +155,7 @@ namespace checksum_hndl
             ofd.Filter = "Supported files|" + string.Join(";", file_types.Select(x => "*." + x.ext));
             cb_format.Items.AddRange(file_types.ToArray());
             crc_method = file_types.Find(x => x.ext == ConfigLoader.Format) ?? file_types[0];
+            current_encoding = UTF8_NOBOM;
             cb_format.SelectedItem = crc_method;
             ConfigLoadValues();
             //
@@ -183,6 +190,17 @@ namespace checksum_hndl
             mi_filtered_check.Checked = ConfigLoader.CheckFiltered;
             mi_filtered_recalc.Checked = ConfigLoader.RecalcFiltered;
             mi_keep_bak.Checked = ConfigLoader.KeepBackup;
+            mi_save_utf8.Checked = ConfigLoader.SaveUTF8;
+            mi_utf8bom.Checked = ConfigLoader.UTF8BOM;
+            mi_finishstat_snd.Checked = ConfigLoader.StatusSound;
+            mi_conf_check.Checked = ConfigLoader.ConfirmCheck;
+            mi_conf_recalc.Checked = ConfigLoader.ConfirmRecalc;
+            mi_conf_del.Checked = ConfigLoader.ConfirmDelete;
+            mi_conf_chform.Checked = ConfigLoader.ConfirmChangeFormat;
+            mi_conf_canc.Checked = ConfigLoader.ConfirmCancel;
+            mi_conf_canc_close.Checked = ConfigLoader.ConfirmCancelClose;
+            mi_check_unsaved.Checked = ConfigLoader.CheckUnsaved;
+            mi_unsaved_nosave.Checked = ConfigLoader.UnsavedNoSave;
         }
 
         private void ConfigSaveValues()
@@ -193,6 +211,17 @@ namespace checksum_hndl
             ConfigLoader.CheckFiltered = mi_filtered_check.Checked;
             ConfigLoader.RecalcFiltered = mi_filtered_recalc.Checked;
             ConfigLoader.KeepBackup = mi_keep_bak.Checked;
+            ConfigLoader.SaveUTF8 = mi_save_utf8.Checked;
+            ConfigLoader.UTF8BOM = mi_utf8bom.Checked;
+            ConfigLoader.StatusSound = mi_finishstat_snd.Checked;
+            ConfigLoader.ConfirmCheck = mi_conf_check.Checked;
+            ConfigLoader.ConfirmRecalc = mi_conf_recalc.Checked;
+            ConfigLoader.ConfirmDelete = mi_conf_del.Checked;
+            ConfigLoader.ConfirmChangeFormat = mi_conf_chform.Checked;
+            ConfigLoader.ConfirmCancel = mi_conf_canc.Checked;
+            ConfigLoader.ConfirmCancelClose = mi_conf_canc_close.Checked;
+            ConfigLoader.CheckUnsaved = mi_check_unsaved.Checked;
+            ConfigLoader.UnsavedNoSave = mi_unsaved_nosave.Checked;
         }
 
         private async Task RunTask(Action task)
@@ -215,6 +244,12 @@ namespace checksum_hndl
                 return;
             }
             Text = TITLE + " - " + Path.GetFileName(fname);
+        }
+
+        private void SetStatusText(string input, bool snd = false)
+        {
+            ts_status.Text = input;
+            if (mi_finishstat_snd.Checked && snd) SystemSounds.Beep.Play();
         }
 
         private async Task LoadFile(string fname)
@@ -255,9 +290,11 @@ namespace checksum_hndl
             if (crc_method == null) return;
             await RunTask(() =>
             {
+                Encoding enc = DetectFileEncoding(fname);
+                current_encoding = enc;
                 try
                 {
-                    using (StreamReader sr = new StreamReader(fname, Encoding.Default, true))
+                    using (StreamReader sr = new StreamReader(fname, enc))
                     {
                         while (sr.Peek() > -1)
                         {
@@ -279,6 +316,46 @@ namespace checksum_hndl
             ProgressNormal();
         }
 
+        private Encoding DetectFileEncoding(string fname)
+        {
+            //UTF8 test
+            Encoding enc = UTF8_NOBOM;
+            try
+            {
+                using (StreamReader sr = new StreamReader(fname, enc))
+                {
+                    char[] tmp = new char[BUFFER_SIZE];
+                    int cnt = sr.ReadBlock(tmp, 0, BUFFER_SIZE);
+                    while ((cnt = sr.ReadBlock(tmp, 0, BUFFER_SIZE)) >= BUFFER_SIZE) ;
+                    enc = sr.CurrentEncoding;
+                }
+            }
+            catch (Exception)
+            {
+                return Encoding.Default;
+            }
+            return enc;
+        }
+
+        private Encoding SetSaveFileEncoding(Encoding enc)
+        {
+            if (mi_save_utf8.Checked)
+            {
+                if (enc == Encoding.Default)
+                {
+                    enc = mi_utf8bom.Checked ? UTF8_BOM : UTF8_NOBOM;
+                }
+            }
+            else
+            {
+                if (mi_utf8bom.Checked)
+                {
+                    if (enc == UTF8_NOBOM) enc = UTF8_BOM;
+                }
+            }
+            return enc;
+        }
+
         private async Task SaveFile(string fname)
         {
             ProgressMarqueue();
@@ -296,7 +373,9 @@ namespace checksum_hndl
                     catch { }
                     if (File.Exists(fname))
                         File.Copy(fname, bakfile);
-                    using (StreamWriter sw = new StreamWriter(fname, false, Encoding.Default))
+
+                    Encoding enc = SetSaveFileEncoding(current_encoding);
+                    using (StreamWriter sw = new StreamWriter(fname, false, enc))
                     {
                         foreach (CRCData file in file_list)
                         {
@@ -679,7 +758,13 @@ namespace checksum_hndl
         private bool CheckUnsavedFile()
         {
             if (!modified_file) return true;
-            DialogResult res = MsgBox("Save file changes?", MessageBoxIcon.Warning, MessageBoxButtons.YesNoCancel);
+            DialogResult res;
+            if (mi_check_unsaved.Checked)
+                res = MsgBox("Save file changes?", MessageBoxIcon.Warning, MessageBoxButtons.YesNoCancel);
+            else
+            {
+                res = mi_unsaved_nosave.Checked ? DialogResult.No : DialogResult.Yes;
+            }
             if (res == DialogResult.Yes)
             {
                 mi_save.PerformClick();
@@ -696,15 +781,19 @@ namespace checksum_hndl
         {
             if (current_file != null)
             {
+                SetStatusText("Opening");
                 current_file = Path.GetFullPath(current_file);
                 await LoadFile(current_file);
+                //Exception, because parameterized file load
+                SetStatusText("File opened");
             }
         }
 
         private async void bt_check_Click(object sender, EventArgs e)
         {
             if (current_file == null) return;
-            if (MsgBox("Check all files?", MessageBoxIcon.Question, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (mi_conf_check.Checked && MsgBox("Check all files?", MessageBoxIcon.Question, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            SetStatusText("Checking");
             if (mi_filtered_check.Checked)
             {
                 await CheckChecksums(current_file_list);
@@ -713,13 +802,16 @@ namespace checksum_hndl
             {
                 await CheckChecksums(file_list);
             }
+            SetStatusText("Finished checking", true);
         }
 
         private async void bt_check_sel_Click(object sender, EventArgs e)
         {
             if (current_file == null) return;
+            SetStatusText("Checking");
             List<CRCData> tmp = li_files.SelectedItems.Cast<CRCData>().ToList();
             await CheckChecksums(tmp);
+            SetStatusText("Finished checking", true);
         }
 
         private async void bt_ch_form_Click(object sender, EventArgs e)
@@ -727,24 +819,28 @@ namespace checksum_hndl
             bool has_files = file_list.Count > 0;
             if (has_files)
             {
-                if (MsgBox("Change CRC format? Are you sure?", MessageBoxIcon.Warning, MessageBoxButtons.YesNo) != DialogResult.Yes)
+                if (mi_conf_chform.Checked && MsgBox("Change CRC format? Are you sure?", MessageBoxIcon.Warning, MessageBoxButtons.YesNo) != DialogResult.Yes)
                 {
                     cb_format.SelectedItem = crc_method;
                     bt_ch_form.BackColor = BackColor;
                     return;
                 }
             }
+            SetStatusText("Changing format");
             crc_method = file_types[cb_format.SelectedIndex];
             if (has_files)
             {
                 await CalculateChecksums(file_list);
             }
             bt_ch_form.BackColor = BackColor;
+            SetStatusText("Format changed", true);
         }
 
         private async void bt_search_new_Click(object sender, EventArgs e)
         {
+            SetStatusText("Searching");
             await SearchForNewFiles(false);
+            SetStatusText("Finished searching", true);
         }
 
         private async void bt_search_new_sel_Click(object sender, EventArgs e)
@@ -754,8 +850,10 @@ namespace checksum_hndl
             if (data == null) return;
             try
             {
+                SetStatusText("Searching");
                 string dir = Path.GetDirectoryName(Path.GetFullPath(data.filename));
                 await SearchForNewFiles(false, new string[] { dir });
+                SetStatusText("Finished searching", true);
             }
             catch (Exception ex)
             {
@@ -766,6 +864,7 @@ namespace checksum_hndl
         private async void bt_search_add_Click(object sender, EventArgs e)
         {
             if (current_mode != ProgramMode.Add) return;
+            SetStatusText("Adding files");
             if (mi_filtered_add.Checked)
             {
                 await Table_AddItems((IEnumerable<string>)li_files.DataSource);
@@ -775,20 +874,24 @@ namespace checksum_hndl
                 await Table_AddItems(file_list_tmp);
             }
             modified_file = true;
+            SetStatusText("Files added", true);
         }
 
         private async void bt_search_add_sel_Click(object sender, EventArgs e)
         {
             if (current_mode != ProgramMode.Add) return;
+            SetStatusText("Adding files");
             List<string> tmp = li_files.SelectedItems.Cast<string>().ToList();
             await Table_AddItems(tmp);
             modified_file = true;
+            SetStatusText("Files added", true);
         }
 
         private async void bt_recalc_Click(object sender, EventArgs e)
         {
             if (current_file == null) return;
-            if (MsgBox("Recalculate checksum for all files?", MessageBoxIcon.Question, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (mi_conf_recalc.Checked && MsgBox("Recalculate checksum for all files?", MessageBoxIcon.Question, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            SetStatusText("Recalculating");
             if (mi_filtered_recalc.Checked)
             {
                 await CalculateChecksums(current_file_list);
@@ -798,20 +901,24 @@ namespace checksum_hndl
                 await CalculateChecksums(file_list);
             }
             modified_file = true;
+            SetStatusText("Finished recalculating", true);
         }
 
         private async void bt_recalc_sel_Click(object sender, EventArgs e)
         {
             if (current_file == null) return;
+            SetStatusText("Recalculating");
             List<CRCData> selected = li_files.SelectedItems.Cast<CRCData>().ToList();
             await CalculateChecksums(selected);
             modified_file = true;
+            SetStatusText("Finished recalculating", true);
         }
 
         private void bt_del_Click(object sender, EventArgs e)
         {
             if (current_file == null) return;
             if (li_files.SelectedItems.Count == 0) return;
+            SetStatusText("Deleting");
             if (current_mode == ProgramMode.None)
             {
                 List<CRCData> tmp = li_files.SelectedItems.Cast<CRCData>().ToList();
@@ -833,12 +940,14 @@ namespace checksum_hndl
             }
             ShowFileCount();
             Table_ShowData_Current();
+            SetStatusText("Finished deleting", true);
         }
 
         private void bt_del_all_Click(object sender, EventArgs e)
         {
             if (current_file == null) return;
-            if (MsgBox("Delete all currently filtered data?", MessageBoxIcon.Warning, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (mi_conf_del.Checked && MsgBox("Delete all currently filtered data?", MessageBoxIcon.Warning, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            SetStatusText("Deleting");
             if (current_mode == ProgramMode.None)
             {
                 List<CRCData> tmp = file_list_filtered.ToList();
@@ -860,6 +969,7 @@ namespace checksum_hndl
             }
             ShowFileCount();
             Table_ShowData_Current();
+            SetStatusText("Finished deleting", true);
         }
 
         private void bt_filter_Click(object sender, EventArgs e)
@@ -934,7 +1044,11 @@ namespace checksum_hndl
                 Table_ShowData_FileList();
                 return;
             }
-            abort_task = true;
+            if (current_task != null)
+            {
+                if (mi_conf_canc.Checked && MsgBox("Cancel current task?", MessageBoxIcon.Warning, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                abort_task = true;
+            }
         }
 
         private async void bt_add_folder_Click(object sender, EventArgs e)
@@ -943,6 +1057,7 @@ namespace checksum_hndl
             sfd.Filter = "";
             sfd.FileName = "Select Folder";
             if (sfd.ShowDialog() != DialogResult.OK) return;
+            SetStatusText("Searching folder");
             try
             {
                 List<string> dirs = new List<string>();
@@ -956,17 +1071,21 @@ namespace checksum_hndl
                 MsgBox(ex.Message, MessageBoxIcon.Error);
             }
             modified_file = true;
+            SetStatusText("Finished searching folder", true);
         }
 
         private void bt_reorder_Click(object sender, EventArgs e)
         {
+            SetStatusText("Reordering");
             file_list.Sort((a, b) => a.filename.CompareTo(b.filename));
             Table_ShowData_FileList();
+            SetStatusText("List reordered", true);
         }
 
         private async void bt_merge_Click(object sender, EventArgs e)
         {
             if (ofd.ShowDialog() != DialogResult.OK) return;
+            SetStatusText("Merging");
             string fname = ofd.FileName;
             bool crc_overwrite = mi_merge_overw.Checked;
             List<CRCData> tmp = new List<CRCData>();
@@ -1001,6 +1120,7 @@ namespace checksum_hndl
                 MsgBox(ex.Message, MessageBoxIcon.Error);
             }
             modified_file = true;
+            SetStatusText("Finished merging", true);
         }
 
         private void cb_format_SelectedIndexChanged(object sender, EventArgs e)
@@ -1015,6 +1135,7 @@ namespace checksum_hndl
             string ext = crc_method.ext;
             sfd.Filter = ext + " file|*." + ext;
             if (sfd.ShowDialog() != DialogResult.OK) return;
+            SetStatusText("Creating new file");
             try
             {
                 string dir = Path.GetDirectoryName(sfd.FileName);
@@ -1036,20 +1157,26 @@ namespace checksum_hndl
             {
                 MsgBox(ex.Message, MessageBoxIcon.Error);
             }
+            modified_file = true;
+            SetStatusText("New file created", true);
         }
 
         private async void mi_open_Click(object sender, EventArgs e)
         {
             if (!CheckUnsavedFile()) return;
             if (ofd.ShowDialog() != DialogResult.OK) return;
+            SetStatusText("Opening");
             await LoadFile(ofd.FileName);
+            SetStatusText("File opened", true);
         }
 
         private async void mi_save_Click(object sender, EventArgs e)
         {
             if (crc_method == null) return;
             if (current_file == null) return;
+            SetStatusText("Saving");
             await SaveFile(current_file);
+            SetStatusText("File saved", true);
         }
 
         private async void mi_saveas_Click(object sender, EventArgs e)
@@ -1060,7 +1187,9 @@ namespace checksum_hndl
             sfd.Filter = ext + " file|*." + ext;
             sfd.InitialDirectory = Environment.CurrentDirectory;
             if (sfd.ShowDialog() != DialogResult.OK) return;
+            SetStatusText("Saving");
             await SaveFile(sfd.FileName);
+            SetStatusText("File saved", true);
         }
 
         private void mi_export_Click(object sender, EventArgs e)
@@ -1068,9 +1197,11 @@ namespace checksum_hndl
             sfd.Filter = "txt file|*.txt";
             if (sfd.ShowDialog() != DialogResult.OK) return;
             string fname = sfd.FileName;
+            SetStatusText("Exporting results", true);
             try
             {
-                using (StreamWriter sw = new StreamWriter(fname, false, Encoding.Default))
+                Encoding enc = SetSaveFileEncoding(current_encoding);
+                using (StreamWriter sw = new StreamWriter(fname, false, enc))
                 {
                     foreach (CRCData data in file_list)
                     {
@@ -1082,6 +1213,7 @@ namespace checksum_hndl
             {
                 MsgBox(ex.Message, MessageBoxIcon.Error);
             }
+            SetStatusText("Results exported", true);
         }
 
         private void mi_exit_Click(object sender, EventArgs e)
@@ -1101,17 +1233,18 @@ namespace checksum_hndl
             try
             {
                 ConfigLoader.SaveConfig();
-                MsgBox("Settings saved.", MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MsgBox(ex.Message, MessageBoxIcon.Error);
             }
+            SetStatusText("Settings saved", true);
         }
 
         private void mi_about_Click(object sender, EventArgs e)
         {
-            MsgBox("Program written by Kurtis (2026)\nWritten in Visual C# 2022 (.NET Framework 4.7.2)", MessageBoxIcon.Information);
+            string version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            MsgBox("Program written by Kurtis (2026)\nWritten in Visual C# 2022 (.NET Framework 4.7.2)\n\nVersion: " + version, MessageBoxIcon.Information);
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -1175,7 +1308,9 @@ namespace checksum_hndl
                     if (file_types.Find(x => x.ext == ext) != null)
                     {
                         if (!CheckUnsavedFile()) return;
+                        SetStatusText("Opening");
                         await LoadFile(file);
+                        SetStatusText("File opened", true);
                         return;
                     }
                 }
@@ -1185,6 +1320,7 @@ namespace checksum_hndl
                 MsgBox("Make a new file or open file first!", MessageBoxIcon.Error);
                 return;
             }
+            SetStatusText("Opening");
             ProgressMarqueue();
             List<CRCData> tmp_list = new List<CRCData>();
             string basedir = Environment.CurrentDirectory;
@@ -1233,13 +1369,18 @@ namespace checksum_hndl
                 modified_file = true;
             }
             ProgressNormal();
+            SetStatusText("File opened", true);
         }
 
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (current_task != null)
             {
-                if (MsgBox("Cancel current task?", MessageBoxIcon.Warning, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                if (mi_conf_canc_close.Checked && MsgBox("Cancel current task?", MessageBoxIcon.Warning, MessageBoxButtons.YesNo) != DialogResult.Yes)
+                {
+                    e.Cancel = true;
+                    return;
+                }
                 abort_task = true;
                 await current_task;
             }

@@ -48,7 +48,6 @@
             this.bt_filter = new System.Windows.Forms.Button();
             this.ch_filt_ok = new System.Windows.Forms.CheckBox();
             this.ch_filt_none = new System.Windows.Forms.CheckBox();
-            this.pb_load = new System.Windows.Forms.ProgressBar();
             this.tb_filter = new System.Windows.Forms.TextBox();
             this.bt_cancel = new System.Windows.Forms.Button();
             this.li_files = new System.Windows.Forms.ListBox();
@@ -75,11 +74,29 @@
             this.mi_filtered_check = new System.Windows.Forms.MenuItem();
             this.mi_filtered_recalc = new System.Windows.Forms.MenuItem();
             this.mi_keep_bak = new System.Windows.Forms.MenuItem();
+            this.mi_save_utf8 = new System.Windows.Forms.MenuItem();
+            this.mi_utf8bom = new System.Windows.Forms.MenuItem();
+            this.mi_finishstat_snd = new System.Windows.Forms.MenuItem();
             this.menuItem4 = new System.Windows.Forms.MenuItem();
             this.mi_save_settings = new System.Windows.Forms.MenuItem();
+            this.mi_confset = new System.Windows.Forms.MenuItem();
+            this.mi_conf_check = new System.Windows.Forms.MenuItem();
+            this.mi_conf_recalc = new System.Windows.Forms.MenuItem();
+            this.mi_conf_del = new System.Windows.Forms.MenuItem();
+            this.mi_conf_chform = new System.Windows.Forms.MenuItem();
+            this.mi_conf_canc = new System.Windows.Forms.MenuItem();
+            this.mi_conf_canc_close = new System.Windows.Forms.MenuItem();
+            this.mi_check_unsaved = new System.Windows.Forms.MenuItem();
+            this.mi_unsaved_nosave = new System.Windows.Forms.MenuItem();
+            this.menuItem9 = new System.Windows.Forms.MenuItem();
+            this.mi_save_settings2 = new System.Windows.Forms.MenuItem();
             this.mi_help = new System.Windows.Forms.MenuItem();
             this.mi_about = new System.Windows.Forms.MenuItem();
             this.bt_del_all = new System.Windows.Forms.Button();
+            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
+            this.pb_load = new System.Windows.Forms.ToolStripProgressBar();
+            this.ts_status = new System.Windows.Forms.ToolStripStatusLabel();
+            this.statusStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
             // bt_check
@@ -264,15 +281,6 @@
             this.ch_filt_none.Text = "None";
             this.ch_filt_none.UseVisualStyleBackColor = true;
             // 
-            // pb_load
-            // 
-            this.pb_load.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pb_load.Location = new System.Drawing.Point(12, 413);
-            this.pb_load.Name = "pb_load";
-            this.pb_load.Size = new System.Drawing.Size(660, 16);
-            this.pb_load.TabIndex = 28;
-            // 
             // tb_filter
             // 
             this.tb_filter.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
@@ -389,6 +397,7 @@
             this.mainMenu1.MenuItems.AddRange(new System.Windows.Forms.MenuItem[] {
             this.mi_file,
             this.mi_settings,
+            this.mi_confset,
             this.mi_help});
             // 
             // mi_file
@@ -450,6 +459,9 @@
             this.mi_filtered_check,
             this.mi_filtered_recalc,
             this.mi_keep_bak,
+            this.mi_save_utf8,
+            this.mi_utf8bom,
+            this.mi_finishstat_snd,
             this.menuItem4,
             this.mi_save_settings});
             this.mi_settings.Text = "&Settings";
@@ -496,28 +508,121 @@
             this.mi_keep_bak.Text = "Keep &backup file after save";
             this.mi_keep_bak.Click += new System.EventHandler(this.mi_settings_check_Click);
             // 
+            // mi_save_utf8
+            // 
+            this.mi_save_utf8.Index = 7;
+            this.mi_save_utf8.Text = "Save A&NSI file as UTF8";
+            this.mi_save_utf8.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_utf8bom
+            // 
+            this.mi_utf8bom.Index = 8;
+            this.mi_utf8bom.Text = "&UTF8 with BOM";
+            this.mi_utf8bom.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_finishstat_snd
+            // 
+            this.mi_finishstat_snd.Index = 9;
+            this.mi_finishstat_snd.Text = "&Finished status sound";
+            this.mi_finishstat_snd.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
             // menuItem4
             // 
-            this.menuItem4.Index = 7;
+            this.menuItem4.Index = 10;
             this.menuItem4.Text = "-";
             // 
             // mi_save_settings
             // 
-            this.mi_save_settings.Index = 8;
-            this.mi_save_settings.Text = "Save settings";
+            this.mi_save_settings.Index = 11;
+            this.mi_save_settings.Text = "&Save settings";
             this.mi_save_settings.Click += new System.EventHandler(this.mi_save_settings_Click);
+            // 
+            // mi_confset
+            // 
+            this.mi_confset.Index = 2;
+            this.mi_confset.MenuItems.AddRange(new System.Windows.Forms.MenuItem[] {
+            this.mi_conf_check,
+            this.mi_conf_recalc,
+            this.mi_conf_del,
+            this.mi_conf_chform,
+            this.mi_conf_canc,
+            this.mi_conf_canc_close,
+            this.mi_check_unsaved,
+            this.mi_unsaved_nosave,
+            this.menuItem9,
+            this.mi_save_settings2});
+            this.mi_confset.Text = "&Confirm Settings";
+            // 
+            // mi_conf_check
+            // 
+            this.mi_conf_check.Index = 0;
+            this.mi_conf_check.Text = "Confirm &Check All";
+            this.mi_conf_check.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_conf_recalc
+            // 
+            this.mi_conf_recalc.Index = 1;
+            this.mi_conf_recalc.Text = "Confirm &Recalculate All";
+            this.mi_conf_recalc.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_conf_del
+            // 
+            this.mi_conf_del.Index = 2;
+            this.mi_conf_del.Text = "Confirm &Delete All";
+            this.mi_conf_del.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_conf_chform
+            // 
+            this.mi_conf_chform.Index = 3;
+            this.mi_conf_chform.Text = "Confirm C&hange Format";
+            this.mi_conf_chform.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_conf_canc
+            // 
+            this.mi_conf_canc.Index = 4;
+            this.mi_conf_canc.Text = "Confirm C&ancel";
+            this.mi_conf_canc.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_conf_canc_close
+            // 
+            this.mi_conf_canc_close.Index = 5;
+            this.mi_conf_canc_close.Text = "Confirm Ca&ncel when closing";
+            this.mi_conf_canc_close.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_check_unsaved
+            // 
+            this.mi_check_unsaved.Index = 6;
+            this.mi_check_unsaved.Text = "Check &unsaved file";
+            this.mi_check_unsaved.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // mi_unsaved_nosave
+            // 
+            this.mi_unsaved_nosave.Index = 7;
+            this.mi_unsaved_nosave.Text = "Do not save unsaved &file";
+            this.mi_unsaved_nosave.Click += new System.EventHandler(this.mi_settings_check_Click);
+            // 
+            // menuItem9
+            // 
+            this.menuItem9.Index = 8;
+            this.menuItem9.Text = "-";
+            // 
+            // mi_save_settings2
+            // 
+            this.mi_save_settings2.Index = 9;
+            this.mi_save_settings2.Text = "&Save settings";
+            this.mi_save_settings2.Click += new System.EventHandler(this.mi_save_settings_Click);
             // 
             // mi_help
             // 
-            this.mi_help.Index = 2;
+            this.mi_help.Index = 3;
             this.mi_help.MenuItems.AddRange(new System.Windows.Forms.MenuItem[] {
             this.mi_about});
-            this.mi_help.Text = "Help";
+            this.mi_help.Text = "&Help";
             // 
             // mi_about
             // 
             this.mi_about.Index = 0;
-            this.mi_about.Text = "About";
+            this.mi_about.Text = "&About";
             this.mi_about.Click += new System.EventHandler(this.mi_about_Click);
             // 
             // bt_del_all
@@ -531,18 +636,41 @@
             this.bt_del_all.UseVisualStyleBackColor = true;
             this.bt_del_all.Click += new System.EventHandler(this.bt_del_all_Click);
             // 
+            // statusStrip1
+            // 
+            this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.pb_load,
+            this.ts_status});
+            this.statusStrip1.Location = new System.Drawing.Point(0, 419);
+            this.statusStrip1.Name = "statusStrip1";
+            this.statusStrip1.Size = new System.Drawing.Size(684, 22);
+            this.statusStrip1.TabIndex = 29;
+            // 
+            // pb_load
+            // 
+            this.pb_load.Name = "pb_load";
+            this.pb_load.Size = new System.Drawing.Size(200, 16);
+            // 
+            // ts_status
+            // 
+            this.ts_status.Name = "ts_status";
+            this.ts_status.Size = new System.Drawing.Size(467, 17);
+            this.ts_status.Spring = true;
+            this.ts_status.Text = "Ready";
+            this.ts_status.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
             // Form1
             // 
             this.AllowDrop = true;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(684, 441);
+            this.Controls.Add(this.statusStrip1);
             this.Controls.Add(this.bt_merge);
             this.Controls.Add(this.bt_ch_form);
             this.Controls.Add(this.cb_format);
             this.Controls.Add(this.li_files);
             this.Controls.Add(this.tb_filter);
-            this.Controls.Add(this.pb_load);
             this.Controls.Add(this.bt_filter);
             this.Controls.Add(this.ch_filt_none);
             this.Controls.Add(this.ch_filt_error);
@@ -573,6 +701,8 @@
             this.Load += new System.EventHandler(this.Form1_Load);
             this.DragDrop += new System.Windows.Forms.DragEventHandler(this.Form1_DragDrop);
             this.DragEnter += new System.Windows.Forms.DragEventHandler(this.Form1_DragEnter);
+            this.statusStrip1.ResumeLayout(false);
+            this.statusStrip1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -598,7 +728,6 @@
         private System.Windows.Forms.Button bt_filter;
         private System.Windows.Forms.CheckBox ch_filt_ok;
         private System.Windows.Forms.CheckBox ch_filt_none;
-        private System.Windows.Forms.ProgressBar pb_load;
         private System.Windows.Forms.TextBox tb_filter;
         private System.Windows.Forms.Button bt_cancel;
         private System.Windows.Forms.ListBox li_files;
@@ -630,5 +759,22 @@
         private System.Windows.Forms.MenuItem mi_save_settings;
         private System.Windows.Forms.MenuItem mi_help;
         private System.Windows.Forms.MenuItem mi_about;
+        private System.Windows.Forms.MenuItem mi_save_utf8;
+        private System.Windows.Forms.MenuItem mi_utf8bom;
+        private System.Windows.Forms.StatusStrip statusStrip1;
+        private System.Windows.Forms.ToolStripProgressBar pb_load;
+        private System.Windows.Forms.ToolStripStatusLabel ts_status;
+        private System.Windows.Forms.MenuItem mi_confset;
+        private System.Windows.Forms.MenuItem mi_save_settings2;
+        private System.Windows.Forms.MenuItem mi_conf_check;
+        private System.Windows.Forms.MenuItem mi_conf_recalc;
+        private System.Windows.Forms.MenuItem mi_conf_chform;
+        private System.Windows.Forms.MenuItem mi_conf_canc_close;
+        private System.Windows.Forms.MenuItem mi_check_unsaved;
+        private System.Windows.Forms.MenuItem menuItem9;
+        private System.Windows.Forms.MenuItem mi_conf_canc;
+        private System.Windows.Forms.MenuItem mi_finishstat_snd;
+        private System.Windows.Forms.MenuItem mi_conf_del;
+        private System.Windows.Forms.MenuItem mi_unsaved_nosave;
     }
 }

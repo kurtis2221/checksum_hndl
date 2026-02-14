@@ -43,6 +43,21 @@ Add filtered new files - If filtered only the filtered files are added.
 Check filtered list - If filtered only the filtered files are checked.
 Recalculate filtered list - If filtered only the filtered file checksums get recalculated.
 Keep backup file after save - After saving the backup file remains from the previous state.
+Save ANSI file as UTF8 - Converts ANSI files to UTF8 when saving.
+UTF8 with BOM - Saves UTF8 files with BOM, when unchecked it won't remove the BOM if it has one.
+Finished status sound - When an operation finishes it makes a sound.
+Save settings - Save settings.
+
+Confirm Settings
+----------------
+Confirm Check All - Confirm dialog before Check All.
+Confirm Recalculate All - Confirm dialog before Recalculate All.
+Confirm Delete All - Confirm dialog before Delete All.
+Confirm Change Format - Confirm dialog before Change Format.
+Confirm Cancel - Confirm dialog when pressing the Cancel button.
+Confirm Cancel when closing - When closing if an operation is running.
+Check unsaved file - Unsaved file warning dialog.
+Do not save unsaved file - If Check unsaved file is unchecked it will not save the file.
 Save settings - Save settings.
 
 Buttons
@@ -63,6 +78,11 @@ Delete Selected - Delete selected items from the list.
 Delete All (Filtered) - Only delete filtered items from the list.
 Merge with File - Merge with another checksum file.
 
+Hotkeys
+=======
+CTRL+A - Select all
+CTRL+I - Select inverse
+
 Filter
 ======
 Filter button - Filter, if it doesn't update automatically.
@@ -77,6 +97,21 @@ Otherwise or with more files it will add the files to the list.
 Special settings
 ================
 Open checksum_hndl.ini file with text editor. Font size, buffer size, etc. can be adjusted.
+
+Version history
+===============
+
+1.0.1.0
+-------
+Added statusbar with sound alerts
+Added confirm settings
+Fixed UTF8 without BOM checksum file handling
+Fixed cancel task dialog always canceling on close
+Fixed unsaved state missing after creating new file
+
+1.0.0.0
+-------
+First release
 
 ======================
 Made by: Kurtis (2026)

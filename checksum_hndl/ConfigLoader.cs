@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
@@ -24,6 +25,17 @@ namespace checksum_hndl
         public static bool CheckFiltered = true;
         public static bool RecalcFiltered = true;
         public static bool KeepBackup = true;
+        public static bool SaveUTF8 = true;
+        public static bool UTF8BOM = false;
+        public static bool StatusSound = true;
+        public static bool ConfirmCheck = true;
+        public static bool ConfirmRecalc = true;
+        public static bool ConfirmDelete = true;
+        public static bool ConfirmChangeFormat = true;
+        public static bool ConfirmCancel = true;
+        public static bool ConfirmCancelClose = true;
+        public static bool CheckUnsaved = true;
+        public static bool UnsavedNoSave = false;
 
         public static void LoadConfig()
         {
@@ -41,51 +53,88 @@ namespace checksum_hndl
             catch { }
             if (File.Exists(config_file_full))
             {
-                foreach (string line in File.ReadLines(config_file_full, Encoding.Default))
+                using (StreamReader sr = new StreamReader(config_file_full, Encoding.Default, true))
                 {
-                    if (line.Length == 0 || line[0] == LINE_COMM) continue;
-                    int idx = line.IndexOf(LINE_DELIM);
-                    if (idx == -1) continue;
-                    string name = line.Substring(0, idx);
-                    string val = line.Substring(idx + 1);
-                    switch (name)
+                    while (sr.Peek() > -1)
                     {
-                        case "Font":
-                            Font = float.Parse(val);
-                            break;
-                        case "Style":
-                            Style = StrToBool(val);
-                            break;
-                        case "Resp":
-                            Resp = StrToBool(val);
-                            break;
-                        case "Format":
-                            Format = val;
-                            break;
-                        case "Buffer":
-                            Buffer = int.Parse(val);
-                            break;
-                        case "MergeOverwrite":
-                            MergeOverwrite = StrToBool(val);
-                            break;
-                        case "NewIncludeFolders":
-                            NewIncludeFolders = StrToBool(val);
-                            break;
-                        case "IncludeSubFolders":
-                            IncludeSubFolders = StrToBool(val);
-                            break;
-                        case "AddFilteredNewFiles":
-                            AddFilteredNewFiles = StrToBool(val);
-                            break;
-                        case "CheckFiltered":
-                            CheckFiltered = StrToBool(val);
-                            break;
-                        case "RecalcFiltered":
-                            RecalcFiltered = StrToBool(val);
-                            break;
-                        case "KeepBackup":
-                            KeepBackup = StrToBool(val);
-                            break;
+                        string line = sr.ReadLine();
+                        if (line.Length == 0 || line[0] == LINE_COMM) continue;
+                        int idx = line.IndexOf(LINE_DELIM);
+                        if (idx == -1) continue;
+                        string name = line.Substring(0, idx);
+                        string val = line.Substring(idx + 1);
+                        switch (name)
+                        {
+                            case "Font":
+                                Font = float.Parse(val);
+                                break;
+                            case "Style":
+                                Style = StrToBool(val);
+                                break;
+                            case "Resp":
+                                Resp = StrToBool(val);
+                                break;
+                            case "Format":
+                                Format = val;
+                                break;
+                            case "Buffer":
+                                Buffer = int.Parse(val);
+                                break;
+                            case "MergeOverwrite":
+                                MergeOverwrite = StrToBool(val);
+                                break;
+                            case "NewIncludeFolders":
+                                NewIncludeFolders = StrToBool(val);
+                                break;
+                            case "IncludeSubFolders":
+                                IncludeSubFolders = StrToBool(val);
+                                break;
+                            case "AddFilteredNewFiles":
+                                AddFilteredNewFiles = StrToBool(val);
+                                break;
+                            case "CheckFiltered":
+                                CheckFiltered = StrToBool(val);
+                                break;
+                            case "RecalcFiltered":
+                                RecalcFiltered = StrToBool(val);
+                                break;
+                            case "KeepBackup":
+                                KeepBackup = StrToBool(val);
+                                break;
+                            case "SaveUTF8":
+                                SaveUTF8 = StrToBool(val);
+                                break;
+                            case "UTF8BOM":
+                                UTF8BOM = StrToBool(val);
+                                break;
+                            case "StatusSound":
+                                StatusSound = StrToBool(val);
+                                break;
+                            case "ConfirmCheck":
+                                ConfirmCheck = StrToBool(val);
+                                break;
+                            case "ConfirmRecalc":
+                                ConfirmRecalc = StrToBool(val);
+                                break;
+                            case "ConfirmDelete":
+                                ConfirmDelete = StrToBool(val);
+                                break;
+                            case "ConfirmChangeFormat":
+                                ConfirmChangeFormat = StrToBool(val);
+                                break;
+                            case "ConfirmCancel":
+                                ConfirmCancel = StrToBool(val);
+                                break;
+                            case "ConfirmCancelClose":
+                                ConfirmCancelClose = StrToBool(val);
+                                break;
+                            case "CheckUnsaved":
+                                CheckUnsaved = StrToBool(val);
+                                break;
+                            case "UnsavedNoSave":
+                                UnsavedNoSave = StrToBool(val);
+                                break;
+                        }
                     }
                 }
             }
